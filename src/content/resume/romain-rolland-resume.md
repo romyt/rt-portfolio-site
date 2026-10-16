@@ -91,7 +91,7 @@ $231.9 million USAID cooperative agreement - Led MEASURE Evaluation Project acti
 
 **EDUCATION**  
 **Higher University Diploma** in ICT for development, Project Management option, University of Limoges | Limoges, France  
-**Doctorate in Medicine** |University of Bamako |Bamako, Haiti
+**Doctorate in Medicine** |University of Bamako |Bamako, Mali
 
 **PUBLICATIONS**  
 Full list of publications available upon request.
