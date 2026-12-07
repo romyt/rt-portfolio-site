@@ -12,6 +12,11 @@ RUN npm install --production=false || npm install --production=false
 
 COPY . .
 
+# Cloudflare Turnstile sitekey baked into the static bundle at build time.
+# Public value (not a secret). Override with: docker build --build-arg PUBLIC_TURNSTILE_SITE_KEY=0x...
+ARG PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAGkWBWhtuiUFf6aW
+ENV PUBLIC_TURNSTILE_SITE_KEY=$PUBLIC_TURNSTILE_SITE_KEY
+
 RUN npm run build
 
 # Stage 2: serve static files with Nginx

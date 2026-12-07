@@ -27,6 +27,47 @@ function validateEmail(email) {
   return emailRegex.test(email);
 }
 
+// Cloudflare Turnstile site verification.
+// Verifies the browser-issued token against the Turnstile siteverify endpoint and
+// enforces the surface action and the frontend hostname returned by siteverify.
+// Fails closed: any network error, non-success response, mismatched action or
+// unapproved hostname is treated as invalid. Mirrors the canonical server-side
+// approach used by dhis2-portal (no intermediate Worker).
+const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+// Stable action tag embedded via data-action on the contact widget.
+const TURNSTILE_ACTION = 'contact';
+
+async function verifyTurnstile({ token, secret, remoteip, hostnames }) {
+  if (typeof token !== 'string' || token.length === 0 || token.length > 2048) {
+    return false;
+  }
+  // A configured secret without an approved hostname allowlist is a
+  // misconfiguration: fail closed rather than accept any widget.
+  if (!hostnames || hostnames.size === 0) {
+    console.error('[ERROR] TURNSTILE_SECRET_KEY set but TURNSTILE_HOSTNAMES empty; rejecting submission');
+    return false;
+  }
+  let result;
+  try {
+    const resp = await fetch(TURNSTILE_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret, response: token, remoteip }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!resp.ok) return false;
+    result = await resp.json();
+  } catch (error) {
+    console.error('[ERROR] Turnstile siteverify request failed:', error.message);
+    return false;
+  }
+  return (
+    result.success === true &&
+    result.action === TURNSTILE_ACTION &&
+    hostnames.has(result.hostname)
+  );
+}
+
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
@@ -51,7 +92,29 @@ app.post('/api/contact', async (req, res) => {
 
   // Rate limiting check (basic)
   // In production, use Redis or similar for distributed rate limiting
-  
+
+  // Cloudflare Turnstile verification.
+  // Skipped only when TURNSTILE_SECRET_KEY is unset (e.g. local development).
+  // In production the secret is always configured, so bots without a valid
+  // token are rejected before we spend a Brevo email on them.
+  const turnstileResponse = req.body['cf-turnstile-response'] || req.body.turnstileToken || '';
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY || '';
+  if (turnstileSecret) {
+    const hostnames = new Set(
+      (process.env.TURNSTILE_HOSTNAMES || '')
+        .split(',')
+        .map((hostname) => hostname.trim())
+        .filter(Boolean),
+    );
+    const remoteip = req.headers['cf-connecting-ip'] || req.ip;
+    const valid = await verifyTurnstile({ token: turnstileResponse, secret: turnstileSecret, remoteip, hostnames });
+    if (!valid) {
+      return res.status(403).json({
+        error: 'CAPTCHA verification failed. Please complete the security check and try again.',
+      });
+    }
+  }
+
   try {
     // Prepare email data using Brevo v6 API
     const emailData = {
@@ -167,9 +230,14 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
-// Start server
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Portfolio Contact API running on port ${PORT}`);
-  console.log(`Brevo API configured: ${!!process.env.BREVO_API_KEY}`);
-  console.log(`Allowed origins: ${process.env.ALLOWED_ORIGINS || '*'}`);
-});
+// Start server (skipped under NODE_ENV=test so unit tests can import the
+// exported helpers without binding a port).
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Portfolio Contact API running on port ${PORT}`);
+    console.log(`Brevo API configured: ${!!process.env.BREVO_API_KEY}`);
+    console.log(`Allowed origins: ${process.env.ALLOWED_ORIGINS || '*'}`);
+  });
+}
+
+export { verifyTurnstile, validateEmail };

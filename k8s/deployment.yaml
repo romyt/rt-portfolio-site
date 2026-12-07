@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: portfolio-site
-          image: romyt/rt-portfolio-site:v1.6
+          image: romyt/rt-portfolio-site:v1.7
           imagePullPolicy: Always
           ports:
             - containerPort: 80

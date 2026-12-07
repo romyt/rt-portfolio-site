@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: contact-api
-          image: romyt/portfolio-contact-api:v1.2
+          image: romyt/portfolio-contact-api:v1.3
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
@@ -26,6 +26,11 @@ spec:
           env:
             - name: PORT
               value: "3000"
+            # Cloudflare Turnstile: production frontend hostnames accepted by
+            # siteverify. The matching TURNSTILE_SECRET_KEY is supplied via the
+            # contact-api-secret (envFrom) and must NOT list localhost here.
+            - name: TURNSTILE_HOSTNAMES
+              value: "tohouri.com,www.tohouri.com"
           resources:
             requests:
               cpu: 50m

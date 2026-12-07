@@ -1,5 +1,6 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
 ---
 
 <MainLayout currentPath="/contact" title="Contact · Romain-Rolland F Tohouri">
@@ -35,6 +36,12 @@ import MainLayout from "../layouts/MainLayout.astro";
           <textarea id="message" name="message" rows="6" required></textarea>
         </div>
         
+        {turnstileSiteKey && (
+          <div class="form-group">
+            <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-action="contact"></div>
+          </div>
+        )}
+        
         <button type="submit" class="submit-btn">Send Message</button>
         
         <div id="form-status" class="form-status"></div>
@@ -60,6 +67,9 @@ import MainLayout from "../layouts/MainLayout.astro";
       </ul>
     </div>
   </section>
+  {turnstileSiteKey && (
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  )}
 </MainLayout>
 
 <style>
@@ -170,6 +180,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       email: formData.get('email') as string,
       subject: formData.get('subject') as string || undefined,
       message: formData.get('message') as string,
+      'cf-turnstile-response': (form.querySelector('input[name="cf-turnstile-response"]') as HTMLInputElement | null)?.value || '',
     };
     
     try {
@@ -191,6 +202,11 @@ import MainLayout from "../layouts/MainLayout.astro";
         
         // Reset form
         form.reset();
+        const turnstile = (window as any).turnstile;
+        if (turnstile) {
+          const widget = form.querySelector('.cf-turnstile');
+          if (widget) turnstile.reset(widget);
+        }
       } else {
         // Error
         statusDiv.className = 'form-status error';

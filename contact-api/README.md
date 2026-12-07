@@ -163,6 +163,8 @@ Submit contact form.
 | `TO_NAME` | No | Romain Tohouri | Recipient name |
 | `ALLOWED_ORIGINS` | No | * | Comma-separated list of allowed CORS origins |
 | `PORT` | No | 3000 | Server port |
+| `TURNSTILE_SECRET_KEY` | Recommended | - | Cloudflare Turnstile secret. When set, every submission must carry a valid `cf-turnstile-response`. When empty, verification is skipped (local dev only) |
+| `TURNSTILE_HOSTNAMES` | If secret set | - | Comma-separated hostnames accepted by siteverify (e.g. `tohouri.com,www.tohouri.com`). Empty allowlist with a secret set => fail closed |
 
 ## Security Considerations
 
@@ -170,9 +172,9 @@ Submit contact form.
 - ✅ Input validation prevents empty or malformed data
 - ✅ Email addresses are validated using regex
 - ✅ Internal errors are not exposed to clients
+- ✅ Cloudflare Turnstile CAPTCHA verified server-side (`siteverify`) before any email is sent; requires matching `action=contact` + approved `hostname`, and fails closed (HTTP 403). Skipped only when `TURNSTILE_SECRET_KEY` is unset
 - ⚠️ **TODO**: Add rate limiting (consider using express-rate-limit or Redis)
 - ⚠️ **TODO**: Add honeypot field to prevent spam bots
-- ⚠️ **TODO**: Add CAPTCHA (optional, based on spam volume)
 
 ## Troubleshooting
 

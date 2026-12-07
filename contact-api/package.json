@@ -6,13 +6,18 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "NODE_ENV=test node --test"
   },
   "dependencies": {
     "@getbrevo/brevo": "^6.0.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.0",
+    "proxy-addr": "^2.0.8"
   },
   "engines": {
     "node": ">=20.0.0"

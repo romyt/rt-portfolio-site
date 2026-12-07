@@ -157,11 +157,15 @@ The email includes:
 ```
 User fills form → tohouri.com/contact
         ↓
-JavaScript POST → /api/contact
+Turnstile widget issues cf-turnstile-response token
+        ↓
+JavaScript POST → /api/contact (includes the token)
         ↓
 Nginx Ingress routes to contact-api service
         ↓
 Express validates input
+        ↓
+Express verifies token via Cloudflare siteverify (fails closed)
         ↓
 Brevo API sends email to romain@tohouri.com
         ↓
@@ -176,6 +180,23 @@ Success message shown to user
 - `TO_EMAIL` - "romain@tohouri.com"  
 - `TO_NAME` - "Romain Tohouri"
 - `ALLOWED_ORIGINS` - "https://tohouri.com,https://www.tohouri.com"
+- `TURNSTILE_SECRET_KEY` - Cloudflare Turnstile secret for the tohouri.com widget. **Required in production** — when set, submissions without a valid CAPTCHA token (or with a mismatched `action`/`hostname`) get HTTP 403. Skipped only when empty (local dev)
+- `TURNSTILE_HOSTNAMES` - Comma-separated frontend hostnames accepted by siteverify, e.g. `tohouri.com,www.tohouri.com`. **Required whenever `TURNSTILE_SECRET_KEY` is set**; an empty allowlist fails closed. Set in `k8s/contact-api-deployment.yaml`
+
+### Turnstile integration (widget `0x4AAAAAAGkWBWhtuiUFf6aW`)
+
+The widget is already created (interactive/managed) for `tohouri.com`, `www.tohouri.com`, plus `localhost`/`127.0.0.1` for dev. Verification is **server-side in the contact API** (canonical siteverify, no Worker), matching dhis2-portal.
+
+1. **Sitekey** (public) → baked into the static site at image build via `PUBLIC_TURNSTILE_SITE_KEY` (default already set in the site `Dockerfile`). The frontend sends `data-action="contact"`.
+2. **Secret** (private) → retrieve it once and write it into the SOPS secret — never paste it into chat:
+   ```bash
+   # Requires Wrangler >= 4.109 authenticated for the widget's account
+   sops edit portfolio-site/k8s/contact-api-secret.sops.yaml
+   # add under stringData:
+   #   TURNSTILE_SECRET_KEY: <secret from: wrangler turnstile widget get 0x4AAAAAAGkWBWhtuiUFf6aW --json | jq -r .secret>
+   ```
+3. Commit + push → FluxCD reconciles the deployment env (`TURNSTILE_HOSTNAMES`) and secret.
+4. Rebuild both images and bump their tags in `k8s/`: the site image (`rt-portfolio-site`) to ship the widget, and `portfolio-contact-api` to ship the new `server.js`.
 
 ## 🐛 Troubleshooting
 
@@ -207,7 +228,7 @@ curl -X POST https://tohouri.com/api/contact \
 ## 🎯 Next Steps (Optional Enhancements)
 
 1. **Add rate limiting** - Prevent abuse with express-rate-limit or Redis
-2. **Add CAPTCHA** - Integrate Cloudflare Turnstile (you already use it in dhis2-portal)
+2. ~~**Add CAPTCHA** - Integrate Cloudflare Turnstile~~ ✅ Done - Turnstile is now verified server-side before any email is sent
 3. **Add honeypot field** - Hidden field to catch spam bots
 4. **Email notifications** - Get notified immediately via push/SMS
 5. **Auto-responder** - Send confirmation email to form submitters
