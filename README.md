@@ -131,3 +131,9 @@ docker buildx build --platform linux/amd64 -t romyt/rt-portfolio-site:vX.X --pus
 ```bash
 ../../yalim-kaas/scripts/kubectl.sh rollout restart deployment/portfolio-site -n portfolio
 ```
+
+## Private images
+
+`romyt/rt-portfolio-site` and `romyt/portfolio-contact-api` are internal images.
+Both Deployments download them with the `regcred` secret (`k8s/regcred.sops.yaml`,
+encrypted with SOPS). If the Docker Hub token is replaced, re-encrypt that file.

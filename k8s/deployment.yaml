@@ -13,6 +13,8 @@ spec:
       labels:
         app: portfolio-site
     spec:
+      imagePullSecrets:
+        - name: regcred
       containers:
         - name: portfolio-site
           image: romyt/rt-portfolio-site:v1.7

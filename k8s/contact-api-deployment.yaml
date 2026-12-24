@@ -13,6 +13,8 @@ spec:
       labels:
         app: contact-api
     spec:
+      imagePullSecrets:
+        - name: regcred
       containers:
         - name: contact-api
           image: romyt/portfolio-contact-api:v1.3

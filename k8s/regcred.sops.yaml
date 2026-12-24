@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: regcred
+    namespace: portfolio
+type: kubernetes.io/dockerconfigjson
+data:
+    .dockerconfigjson: ENC[AES256_GCM,data:6PmGpbuoOgLCKMEciZy9gJsaed3JkbH3nl2ZviDEE3e4pA0CWDCyRLPX+yEIg8DloKC0HhSsXRDvyegjibwY/90cyg1OKz1h/jreriyalje/jNyY7YeQw2wd5K95ksAhGZtU4h/DYMIH082iwQHPffQIZdVSMPZkio8aDGEoU+sAG01rPQ8PmqDHTCcJHTnIKtN34eSsjpcScQYMjt0Vs/3GuwHv98Ff5L/ZVKrKXHjZYZfXcbWJ8HZizibi5Xpv4RFHUJJHYlRdXZol4Q0JMlYPfDykHhvCEKaxoWl/04blJamG/Ig7v1iRlS2qmaDhfFsV0vODIFfLj4TAc+4QLGyM7MVlPpoDXLdFj8qZKs+cddWv,iv:2YFwzRjRFT43zlaNlkKI4Xv/dLvl3W1ZsMJ42qXNojc=,tag:H6Gjd7jt4KilYokNQ/r0pA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBwcXRaNEdIdVBXcjNiRkVN
+            NUZtcTF4bE4zOXJUVnpsOW1SbU5EQm1qZ2x3Cm9nbnM5a0tUSXdnWE5VU283cjFz
+            RkIyZmJkdGVXRUI0aHl5VXFraDNlekEKLS0tIHRuUGo0ZEViQ1E3ZmZONHR2ejBC
+            RHo1THVTUWgwVjl1S2lHNklIYmlQSnMKwIclJCLiJnYt8s9M7l8G/G5idWpHFduN
+            M6LzcXfjzq+zBDpFjv3MifmlXxvOrRQSvJ6ATWvxgXuWUfR2XjaJDQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1229yll8w7j8n4fmvahud4e76avdk3rd5jfzxuepuu7pa7jf3mgqqrq8ptt
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-24T21:44:50Z"
+    mac: ENC[AES256_GCM,data:vdDnN/RsYk6ktlC9BqELHDpZ4ZazmpJiRNjcMqQpzTvMGdNY51yVHqKMhOU+QPGqh5Lwe/gZlpmwLYauXh54nWDUJcoBC/ROitM7lcuNDxYwaEzqYfM1aqYgSRpu1412m8HRuKTeORimSPjhV52f0nV6m3KYEr80Et0wM6xcdZE=,iv:4t7nmBApkSNtXMaHYK4sN4oIy//hottZ60S6pNbk0TI=,tag:TRCPZWURF0jvmcmNfUW3BQ==,type:str]
+    version: 3.13.1

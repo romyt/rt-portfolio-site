@@ -9,3 +9,4 @@ resources:
   - ingress.yaml
   - contact-api-deployment.yaml
   - contact-api-secret.sops.yaml
+  - regcred.sops.yaml
